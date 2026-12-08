@@ -32,6 +32,7 @@ async def on_ready():
     await bot.tree.sync()
     print(f"{bot.user} 已成功上線！")
 
+
 @bot.tree.command(name="join", description="讓機器人加入你的語音頻道")
 async def join(interaction: discord.Interaction):
     await interaction.response.defer(ephemeral=True) # 預先回應防超時
