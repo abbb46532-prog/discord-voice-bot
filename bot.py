@@ -49,3 +49,6 @@ async def leave(interaction: discord.Interaction):
         await interaction.response.send_message("我目前不在語音頻道裡喔！", ephemeral=True)
 
 bot.run(os.environ.get("DISCORD_TOKEN"))
+
+
+
