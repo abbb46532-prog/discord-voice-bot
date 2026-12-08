@@ -36,24 +36,24 @@ async def on_ready():
 async def join(interaction: discord.Interaction):
     await interaction.response.defer(ephemeral=True) # 預先回應防超時
     if not interaction.user.voice:
-        await interaction.followup.send("你必須先進入一個語音頻道喔！")
+        await interaction.followup.send("你必須先進入一個語音頻道喔！", ephemeral=True)
         return
-    
+
     channel = interaction.user.voice.channel
     if interaction.guild.voice_client:
         await interaction.guild.voice_client.move_to(channel)
     else:
         await channel.connect(self_deaf=True, reconnect=True)
-        
-    await interaction.followup.send(f"已成功進入 **{channel.name}**！")
+    
+    await interaction.followup.send(f"已成功進入 **{channel.name}** ！", ephemeral=True)
 
 @bot.tree.command(name="leave", description="讓機器人離開語音頻道")
 async def leave(interaction: discord.Interaction):
     await interaction.response.defer(ephemeral=True) # 預先回應防超時
     if interaction.guild.voice_client:
         await interaction.guild.voice_client.disconnect()
-        await interaction.followup.send("已成功離開語音頻道！")
+        await interaction.followup.send("已成功離開語音頻道！", ephemeral=True)
     else:
-        await interaction.followup.send("機器人目前不在任何語音頻道中！")
+        await interaction.followup.send("機器人目前不在任何語音頻道中！", ephemeral=True)
 
 bot.run(os.environ.get("DISCORD_TOKEN"))
