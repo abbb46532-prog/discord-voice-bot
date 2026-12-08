@@ -19,7 +19,6 @@ def run_web():
 
 threading.Thread(target=run_web, daemon=True).start()
 
-# 啟用必要的 Intents 權限以讀取成員與語音狀態
 intents = discord.Intents.default()
 intents.members = True
 intents.voice_states = True
@@ -32,25 +31,32 @@ async def on_ready():
     await bot.tree.sync()
     print(f"{bot.user} 已成功上線！")
 
-
-@bot.tree.command(name="join", description="讓機器人加入你的語音頻道")
+# 萬用 /join 指令：自動跟隨你目前所在的語音頻道（適用所有伺服器）
+@bot.tree.command(name="join", description="讓機器人自動加入你目前所在的語音頻道")
 async def join(interaction: discord.Interaction):
-    await interaction.response.defer(ephemeral=True) # 預先回應防超時
-    if not interaction.user.voice:
-        await interaction.followup.send("你必須先進入一個語音頻道喔！", ephemeral=True)
+    await interaction.response.defer(ephemeral=True)
+    
+    # 檢查使用者是否在語音頻道內
+    if not interaction.user.voice or not interaction.user.voice.channel:
+        await interaction.followup.send("你必須先進入一個語音頻道，機器人才能跟著你進去喔！", ephemeral=True)
         return
 
-    channel = interaction.user.voice.channel
-    if interaction.guild.voice_client:
-        await interaction.guild.voice_client.move_to(channel)
-    else:
-        await channel.connect(self_deaf=True, reconnect=True)
-    
-    await interaction.followup.send(f"已成功進入 **{channel.name}** ！", ephemeral=True)
+    target_channel = interaction.user.voice.channel
 
+    try:
+        if interaction.guild.voice_client:
+            await interaction.guild.voice_client.move_to(target_channel)
+        else:
+            await target_channel.connect(self_deaf=True, reconnect=True)
+        
+        await interaction.followup.send(f"已成功進入 **{target_channel.name}** ！", ephemeral=True)
+    except Exception as e:
+        await interaction.followup.send(f"連線失敗：{e}", ephemeral=True)
+
+# 萬用 /leave 指令：讓機器人離開當前伺服器的語音頻道
 @bot.tree.command(name="leave", description="讓機器人離開語音頻道")
 async def leave(interaction: discord.Interaction):
-    await interaction.response.defer(ephemeral=True) # 預先回應防超時
+    await interaction.response.defer(ephemeral=True)
     if interaction.guild.voice_client:
         await interaction.guild.voice_client.disconnect()
         await interaction.followup.send("已成功離開語音頻道！", ephemeral=True)
